@@ -1,0 +1,71 @@
+{
+  "name": "color-swap",
+  "version": "0.2.0",
+  "description": "Local desktop app for batch color-swapping clothing photos via Gemini (Nano Banana) and OpenAI gpt-image-2",
+  "main": "main.js",
+  "author": "Weizly (WEIZ CORP) <https://weizly.com>",
+  "license": "GPL-3.0-only",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/weizly/color-swap.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "archiver": "^7.0.1",
+    "archiver-utils": "^5.0.2",
+    "openai": "^6.36.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.weizly.colorswap",
+    "productName": "Color Swap",
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.graphics-design"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  }
+}

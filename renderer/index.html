@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>Color Swap</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>Color Swap</span>
+    </div>
+    <div class="topbar-actions">
+      <span id="status-pill" class="pill pill-warn" title="État API">Clé API non configurée</span>
+      <button id="btn-output" class="btn-ghost" title="Ouvrir le dossier de sortie">📁 Output</button>
+      <button id="btn-settings" class="btn-ghost">⚙ Settings</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT: NEW JOB -->
+    <section class="panel panel-new">
+      <h2>Nouveau job</h2>
+
+      <label class="field-label">Image produit</label>
+      <div id="drop-product" class="dropzone dropzone-single">
+        <div class="dropzone-empty">
+          <strong>Glisse une image ici</strong>
+          <small>ou clique pour choisir</small>
+        </div>
+        <img id="product-preview" class="product-preview" hidden />
+        <button id="product-clear" class="dropzone-clear" hidden>×</button>
+      </div>
+
+      <label class="field-label">Couleurs de référence (1+ images)</label>
+      <div id="drop-refs" class="dropzone dropzone-multi">
+        <div class="ref-list" id="ref-list"></div>
+        <div class="dropzone-empty ref-empty">
+          <strong>Glisse les références ici</strong>
+          <small>une image par couleur cible</small>
+        </div>
+      </div>
+
+      <label class="field-label">Modèle IA</label>
+      <div class="provider-picker" id="provider-picker"></div>
+
+      <label class="field-label">Prompt</label>
+      <div class="prompt-picker" id="prompt-picker">
+        <label class="prompt-option">
+          <input type="radio" name="prompt" value="pose_variation" checked />
+          <div class="prompt-card">
+            <strong>Mannequin · variation de pose</strong>
+            <small>Change la pose pour chaque image, garde tout le reste.</small>
+          </div>
+        </label>
+        <label class="prompt-option">
+          <input type="radio" name="prompt" value="neutral_pose" />
+          <div class="prompt-card">
+            <strong>Mannequin · pose neutre</strong>
+            <small>Garde le mannequin, change la couleur, pose neutre.</small>
+          </div>
+        </label>
+        <label class="prompt-option">
+          <input type="radio" name="prompt" value="hanger_drape" />
+          <div class="prompt-card">
+            <strong>Cintre · retombée du tissu</strong>
+            <small>Garde cintre + plis naturels du tissu.</small>
+          </div>
+        </label>
+      </div>
+
+      <div id="axes-container"></div>
+
+      <div id="combo-summary" class="combo-summary"></div>
+
+      <button id="btn-launch" class="btn-launch" disabled>
+        <span class="btn-launch-icon">▶</span>
+        <span class="btn-launch-label">LANCER</span>
+      </button>
+      <div id="launch-error" class="launch-error" hidden></div>
+    </section>
+
+    <!-- RIGHT: QUEUE -->
+    <section class="panel panel-queue">
+      <div class="queue-header">
+        <h2>Queue & résultats</h2>
+        <div class="queue-actions">
+          <button id="btn-retry" class="btn-secondary" disabled>↻ Re-générer la sélection</button>
+        </div>
+      </div>
+      <div id="jobs" class="jobs">
+        <div class="jobs-empty">Aucun job pour l'instant. Configure la clé API puis lance ton premier job.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal" hidden>
+    <div class="modal-card">
+      <header class="modal-header">
+        <h3>Settings</h3>
+        <button id="settings-close" class="btn-ghost">×</button>
+      </header>
+      <div class="modal-body">
+        <div class="key-block" data-provider="gemini">
+          <label class="field-label">Clé API Gemini</label>
+          <div class="row">
+            <input class="api-key-input" type="password" placeholder="AIza..." autocomplete="off" />
+            <button class="btn-primary api-key-save">Save</button>
+            <button class="btn-ghost api-key-test">Test</button>
+            <button class="btn-ghost api-key-clear">Clear</button>
+          </div>
+          <div class="hint api-key-msg"></div>
+        </div>
+
+        <div class="key-block" data-provider="openai" style="margin-top:18px">
+          <label class="field-label">Clé API OpenAI</label>
+          <div class="row">
+            <input class="api-key-input" type="password" placeholder="sk-..." autocomplete="off" />
+            <button class="btn-primary api-key-save">Save</button>
+            <button class="btn-ghost api-key-test">Test</button>
+            <button class="btn-ghost api-key-clear">Clear</button>
+          </div>
+          <div class="hint api-key-msg"></div>
+        </div>
+
+        <label class="field-label" style="margin-top:18px">Dossier de sortie</label>
+        <div class="row">
+          <input id="output-dir-input" type="text" readonly />
+          <button id="output-dir-choose" class="btn-ghost">Choisir…</button>
+        </div>
+
+        <label class="field-label" style="margin-top:18px">Concurrence (jobs en parallèle)</label>
+        <div class="row">
+          <input id="concurrency-input" type="number" min="1" max="10" />
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button id="settings-save-all" class="btn-primary">Enregistrer & fermer</button>
+      </footer>
+    </div>
+  </div>
+
+  <input type="file" id="hidden-file-product" accept="image/*" hidden />
+  <input type="file" id="hidden-file-refs" accept="image/*" multiple hidden />
+
+  <script src="app.js"></script>
+</body>
+</html>
